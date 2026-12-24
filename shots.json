@@ -1,6 +1,1 @@
-[
-  { "name": "1-duel.png", "query": "?shot=duel" },
-  { "name": "2-league.png", "query": "?shot=league" },
-  { "name": "3-compare.png", "query": "?shot=compare" },
-  { "name": "4-write-a-bot.png", "query": "?shot=dev" }
-]
+{"cover": "screenshots/1-duel.png", "screenshots":[{"description":"Cover shot: two bots face off in a single duel, with the arena, their moves, and the running score visible.","file":"screenshots/1-duel.png","title":"Head-to-head duel"},{"description":"The league table after a round of matches, ranking every bot by wins and points.","file":"screenshots/2-league.png","title":"League standings"},{"description":"Side-by-side comparison of two bots: their strategies, strengths, and head-to-head record.","file":"screenshots/3-compare.png","title":"Compare bots"},{"description":"The bot editor, where a player writes or tweaks a strategy before sending it into the arena.","file":"screenshots/4-write-a-bot.png","title":"Write a bot"}]}
