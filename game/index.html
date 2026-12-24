@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BotArena — a replayable duel arena for autonomous bots</title>
+<link rel="stylesheet" href="arena.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">⬢</span><div><h1>BOT<span>ARENA</span></h1><p>Replayable sealed-bid duels for autonomous delivery bots</p></div></div>
+  <div class="rulechips">
+    <span>24 capacity / playing</span><span>2 playings · seats swap</span>
+    <span>Lowest valid bid wins</span><span class="tie">Tie → Seat A (fixed priority)</span>
+    <span>Same seed = same log</span>
+  </div>
+</header>
+<nav id="tabs">
+  <button data-tab="duel" class="on">⚔ Duel &amp; Replay</button>
+  <button data-tab="league">🏆 League Leaderboard</button>
+  <button data-tab="compare">⚖ Version Comparison</button>
+  <button data-tab="dev">&lt;/&gt; Write a Bot</button>
+</nav>
+
+<section id="tab-duel" class="tab on">
+  <div class="controls card">
+    <label>Bot 1 <select id="bot1"></select></label>
+    <label>Bot 2 <select id="bot2"></select></label>
+    <label>Seed <input id="seed" type="number" value="42"></label>
+    <button id="run" class="primary">▶ Run duel</button>
+    <button id="exportLog">⬇ Export match log (JSON)</button>
+    <label class="filebtn">⬆ Import &amp; verify log <input id="importLog" type="file" accept=".json,application/json" hidden></label>
+    <span id="hashBadge" class="hash"></span>
+  </div>
+  <div id="verdict" class="verdict"></div>
+  <div class="arena">
+    <div id="seatA" class="botcard a"></div>
+    <div class="vs">VS<div id="roundInfo"></div></div>
+    <div id="seatB" class="botcard b"></div>
+  </div>
+  <div class="controls card replay">
+    <strong>Replay</strong>
+    <button id="prevRound">⏮ Prev</button>
+    <input id="replayStep" type="range" min="0" max="23" value="23">
+    <button id="nextRound">Next ⏭</button>
+    <button id="playReplay">▶ Play replay</button>
+    <span id="replayInfo"></span>
+  </div>
+  <div id="orders" class="orders"></div>
+  <details class="card"><summary>Match log JSON (export / paste to import &amp; hash-verify)</summary>
+    <textarea id="logText" rows="7" spellcheck="false"></textarea>
+    <button id="verifyPasted">Verify pasted log</button> <span id="verifyResult"></span>
+  </details>
+</section>
+
+<section id="tab-league" class="tab">
+  <div class="controls card"><strong>Round-robin league</strong><span id="leagueMeta"></span>
+  <button id="runLeague" class="primary">▶ Run league</button></div>
+  <div id="standings"></div><div id="fixtures"></div>
+</section>
+
+<section id="tab-compare" class="tab">
+  <div class="controls card">
+    <label>Version X <select id="cmpX"></select></label>
+    <label>Version Y <select id="cmpY"></select></label>
+    <button id="runCompare" class="primary">▶ Compare on identical seeds</button>
+  </div>
+  <div id="compareOut"></div>
+</section>
+
+<section id="tab-dev" class="tab">
+  <div class="devgrid">
+    <div class="card">
+      <h2>Write a bot in 30 seconds</h2>
+      <p>A bot is one object with one function. Drop it into <code>bot-strategies.js</code>,
+      add it to <code>BOT_VERSIONS</code>, and it appears in the duel, league and comparison pickers.</p>
+      <pre>export const MyBot = {
+  name: 'MyBot', version: '1.0',
+  blurb: 'What makes it tick.',
+  decideBid(order, view) {
+    // order: { id, from, to, size, distanceKm, cost, ceiling }
+    // view:  { seat, capacityLeft, profitSoFar, ordersLeft,
+    //          orderIndex, playingIndex, tiePrioritySeat, rng }
+    if (order.size &gt; view.capacityLeft) return null; // pass
+    return order.cost * 1.25; // your sealed price
+  },
+};</pre>
+    </div>
+    <div class="card">
+      <h2>The rules your bot plays by</h2>
+      <ul>
+        <li><b>24 capacity</b> at the start of <b>each of two playings</b> of the same seeded order sequence; seats swap for playing 2.</li>
+        <li><b>Sealed bids</b>, revealed together. Lowest valid bid wins the order.</li>
+        <li>Invalid: bid <b>above the ceiling</b>, <b>below delivery cost</b>, or order larger than your remaining capacity. No valid bid → order goes to nobody.</li>
+        <li>Exact tie → <b>Seat A</b>, the fixed tie-priority seat (shown in the arena).</li>
+        <li>Profit = bid − cost. Match winner = higher total profit over both playings.</li>
+        <li>Use <code>view.rng()</code>, never <code>Math.random()</code> — matches must replay bit-for-bit and hash-verify.</li>
+      </ul>
+      <h2>Replay &amp; determinism</h2>
+      <p>Every match exports a <code>botarena-match-log/v1</code> JSON with an FNV-1a hash.
+      Importing a log re-simulates it from seed + bot names and verifies the hash —
+      <code>importAndVerifyMatchLog()</code> in <code>duel-engine.js</code>.</p>
+    </div>
+  </div>
+</section>
+<footer>BotArena · deterministic engine in <code>duel-engine.js</code> · bots in <code>bot-strategies.js</code> · league/compare in <code>league-and-compare.js</code> · works fully offline</footer>
+<script type="module" src="arena-ui.js"></script>
+</body>
+</html>

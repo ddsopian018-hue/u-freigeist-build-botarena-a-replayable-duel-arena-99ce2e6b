@@ -1,0 +1,6 @@
+[
+  { "name": "1-duel.png", "query": "?shot=duel" },
+  { "name": "2-league.png", "query": "?shot=league" },
+  { "name": "3-compare.png", "query": "?shot=compare" },
+  { "name": "4-write-a-bot.png", "query": "?shot=dev" }
+]
